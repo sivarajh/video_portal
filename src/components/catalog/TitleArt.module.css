@@ -1,0 +1,10 @@
+.art { display: block; color: #fff; text-wrap: balance; overflow-wrap: break-word; }
+.condensed { font-family: 'Bebas Neue', var(--font-sans); text-transform: uppercase; letter-spacing: 0.015em; line-height: 0.9; --k: 1.32; }
+.serif { font-family: 'Instrument Serif', Georgia, serif; letter-spacing: -0.02em; line-height: 0.95; --k: 1.2; }
+.heavy { font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; --k: 1; }
+/* Card art scales with the card itself. */
+.card { font-size: calc(9.6cqi * var(--k)); text-shadow: 0 1px 10px rgb(0 0 0 / 0.55); }
+.card.long { font-size: calc(8cqi * var(--k)); }
+.hero { font-size: calc(var(--fs-hero) * var(--k)); text-shadow: 0 2px 26px rgb(0 0 0 / 0.45); }
+.modal { font-size: calc(clamp(30px, 4.6vw, 54px) * var(--k)); text-shadow: 0 2px 20px rgb(0 0 0 / 0.5); }
+.hero.long, .modal.long { zoom: 0.84; }

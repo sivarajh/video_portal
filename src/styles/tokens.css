@@ -1,0 +1,79 @@
+:root {
+  /* Colour */
+  --background-primary: #141414;
+  --background-secondary: #181818;
+  --background-elevated: #232323;
+  --background-hover: #2f2f2f;
+  --text-primary: #ffffff;
+  --text-secondary: #b3b3b3;
+  --text-muted: #808080; /* 4.6:1 on --background-primary only; use secondary on raised surfaces */
+  --accent-primary: #e50914; /* overridden by tenant branding */
+  --accent-contrast: #ffffff;
+  --success: #46d369;
+  --warning: #f5c04a;
+  --progress-track: #4d4d4d;
+  --scrim: rgb(0 0 0 / 0.7);
+  --overlay-soft: rgb(20 20 20 / 0.55);
+  --hairline: rgb(255 255 255 / 0.12);
+  --control-border: rgb(255 255 255 / 0.5);
+
+  /* Type */
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-hero: clamp(40px, 5vw, 80px);
+  --fs-hero-body: clamp(16px, 1.25vw, 22px);
+  --fs-page: clamp(28px, 2.6vw, 44px);
+  --fs-section: clamp(20px, 1.5vw, 28px);
+  --fs-card: clamp(14px, 1.05vw, 18px);
+  --fs-body: 16px;
+  --fs-nav: clamp(14px, 0.95vw, 16px);
+  --fs-meta: 14px;
+  --fs-small: 12px;
+
+  /* Space */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --gutter: 4vw;
+  --card-gap: 8px;
+
+  /* Shape and elevation */
+  --radius-card: 4px;
+  --radius-preview: 8px;
+  --radius-modal: 10px;
+  --radius-control: 4px;
+  --elevation-preview: 0 18px 48px rgb(0 0 0 / 0.75), 0 2px 10px rgb(0 0 0 / 0.5);
+  --elevation-menu: 0 12px 32px rgb(0 0 0 / 0.6);
+
+  /* Layers */
+  --z-rail-nav: 2;
+  --z-hero-content: 3;
+  --z-header: 100;
+  --z-preview: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* Chrome */
+  --header-height: 68px;
+  --tabbar-height: 0px;
+  --cards: 6;
+}
+@media (max-width: 1919.98px) { :root { --cards: 5; } }
+@media (min-width: 1600px) and (max-width: 1919.98px) { :root { --cards: 6; } }
+@media (max-width: 1199.98px) { :root { --cards: 4; } }
+@media (max-width: 991.98px) { :root { --cards: 3.3; } }
+@media (min-width: 2400px) { :root { --cards: 7; } }
+@media (max-width: 767.98px) {
+  :root {
+    --cards: 2.2;
+    --gutter: 16px;
+    --header-height: 56px;
+    --tabbar-height: calc(56px + env(safe-area-inset-bottom));
+    --sp-7: 36px;
+  }
+}
+@media (max-width: 767.98px) and (orientation: landscape) { :root { --cards: 3.2; } }

@@ -1,0 +1,37 @@
+/* The first rail rides up over the hero's fade, so there is no seam between them. */
+.rails { position: relative; z-index: 2; margin-top: clamp(-150px, -7.5vw, -40px); }
+.noHero { height: calc(var(--header-height) + 24px); }
+.head { padding: calc(var(--header-height) + env(safe-area-inset-top) + clamp(20px, 3vw, 52px)) var(--gutter) clamp(10px, 1.2vw, 22px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px; }
+.head h1 { font-size: var(--fs-page); letter-spacing: -0.035em; line-height: 1.1; font-weight: 700; }
+.head p { color: var(--text-secondary); margin-top: 6px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.select { position: relative; display: inline-flex; }
+.select select { appearance: none; min-height: 42px; padding: 0 38px 0 14px; background: var(--background-primary); border: 1px solid rgb(255 255 255 / 0.55); border-radius: 3px; font-size: 15px; font-weight: 600; cursor: pointer; max-width: calc(100vw - 32px); }
+.select select:hover { background: var(--background-elevated); }
+.select svg { position: absolute; right: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; }
+.sentinel { height: 1px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; padding: 8px var(--gutter); }
+.tile { position: relative; display: block; aspect-ratio: 21 / 9; border-radius: var(--radius-card); overflow: hidden; }
+.tile img { transition: opacity 400ms var(--ease-out), transform 500ms var(--ease-emphasized); }
+.tile:hover img { transform: scale(1.04); }
+.tile > span { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to top, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.05) 75%); }
+.tile strong { font-size: 21px; letter-spacing: -0.025em; line-height: 1.15; }
+.tile small { font-size: 14px; color: #d4d4d4; margin-top: 4px; }
+.paths { display: grid; gap: clamp(36px, 4vw, 64px); padding: 8px var(--gutter); }
+.path { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); gap: clamp(20px, 4vw, 72px); }
+.pathIntro { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; }
+.pathIntro h2 { font-size: 30px; letter-spacing: -0.03em; line-height: 1.12; }
+.pathIntro p { color: var(--text-secondary); margin: 10px 0 18px; max-width: 42ch; }
+.pathDue { display: inline-block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.pathProgress { display: grid; gap: 8px; margin-bottom: 20px; font-size: 14px; color: var(--text-secondary); max-width: 320px; }
+.searchHead { padding: calc(var(--header-height) + env(safe-area-inset-top) + 28px) var(--gutter) 12px; min-height: 40px; color: var(--text-secondary); }
+.searchHead h1 { font-size: var(--fs-section); font-weight: 500; letter-spacing: -0.015em; }
+.searchHead strong { color: #fff; }
+.recent { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px var(--gutter) 24px; }
+.recent button { min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--background-elevated); font-size: 15px; transition: background-color var(--dur-button) var(--ease-out); }
+.recent button:hover { background: var(--background-hover); }
+.recent .clearRecent { background: none; color: var(--text-secondary); padding: 0 8px; }
+.stale { opacity: 0.45; }
+.results { transition: opacity var(--dur-page) var(--ease-out); }
+.link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 4px; background: #fff; color: #111; font-weight: 600; }
+@media (max-width: 991.98px) { .path { grid-template-columns: 1fr; } .pathIntro { position: static; } }

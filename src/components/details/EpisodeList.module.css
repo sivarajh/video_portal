@@ -1,0 +1,20 @@
+.section { margin-top: 42px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.head h3 { font-size: 22px; letter-spacing: -0.02em; }
+.head span { color: var(--text-secondary); font-size: 14px; }
+.episode { display: grid; grid-template-columns: 34px 140px 1fr; gap: 16px; align-items: center; width: 100%; text-align: left; padding: 14px 16px 14px 8px; border-radius: 4px; transition: background-color var(--dur-button) var(--ease-out); }
+.episode:hover, .current { background: var(--background-elevated); }
+.number { text-align: center; font-size: 20px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
+.play { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.4); opacity: 0; transition: opacity var(--dur-button) var(--ease-out); }
+.play svg { width: 26px; height: 26px; }
+.episode:hover .play, .episode:focus-visible .play { opacity: 1; }
+.progress { position: absolute; inset: auto 8px 6px; }
+.text { display: grid; gap: 5px; min-width: 0; }
+.line { display: flex; align-items: center; gap: 8px; }
+.line strong { font-weight: 650; }
+.line > span { margin-left: auto; font-size: 14px; color: var(--text-secondary); }
+.done { width: 17px; height: 17px; color: var(--success); flex: none; }
+.desc { font-size: 14px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.expand { width: 100%; margin-top: 6px; }
+@media (max-width: 599.98px) { .episode { grid-template-columns: 24px 108px 1fr; gap: 10px; padding-inline: 0 8px; } .desc { -webkit-line-clamp: 1; } }

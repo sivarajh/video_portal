@@ -1,0 +1,3 @@
+.swap { display: grid; place-items: center; }
+.swap > span { grid-area: 1 / 1; display: grid; }
+.like { display: grid; }

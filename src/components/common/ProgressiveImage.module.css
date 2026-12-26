@@ -1,0 +1,4 @@
+.root { position: absolute; inset: 0; overflow: hidden; background: var(--background-elevated) var(--ph) var(--focus) / cover no-repeat; }
+.img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); opacity: 0; transition: opacity 400ms var(--ease-out); }
+.loaded { opacity: 1; }
+.fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; text-align: center; font-weight: 600; color: var(--text-secondary); }

@@ -1,0 +1,8 @@
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-meta); color: var(--text-secondary); }
+.badge { font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: 3px; white-space: nowrap; }
+.accent { background: var(--accent-primary); color: var(--accent-contrast); }
+.new { background: #fff; color: #111; }
+.warn { background: var(--warning); color: #1c1503; }
+.done { display: inline-flex; align-items: center; gap: 5px; color: var(--success); font-weight: 600; }
+.done svg { width: 15px; height: 15px; }
+.due { color: #fff; font-weight: 600; }

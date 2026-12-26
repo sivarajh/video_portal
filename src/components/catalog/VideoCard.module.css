@@ -1,0 +1,17 @@
+.root { min-width: 0; }
+.card {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-card); overflow: hidden; background: var(--background-elevated);
+  container-type: inline-size; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.card:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: var(--radius-card); }
+.shade { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.62)); }
+.title { position: absolute; left: 6%; right: 14%; bottom: 7.5%; }
+.lifted { bottom: 11%; }
+.badge { position: absolute; top: 7px; left: 7px; }
+.progress { position: absolute; left: 6%; right: 6%; bottom: 5%; }
+.row { display: flex; align-items: center; padding: 6px 0 0 2px; font-size: 13px; color: var(--text-secondary); }
+.row span { margin-right: auto; }
+.row button { width: 32px; height: 32px; display: grid; place-items: center; color: var(--text-secondary); transition: color var(--dur-button) var(--ease-out); }
+.row button:hover { color: #fff; }
+.row svg { width: 17px; height: 17px; }
+@media (pointer: coarse) { .row button { width: 44px; height: 44px; } }
