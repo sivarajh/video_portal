@@ -6,8 +6,10 @@ import { config } from '@/app/config';
 import { IconButton } from '@/components/common/IconButton';
 import { ProgressiveImage } from '@/components/common/ProgressiveImage';
 import { LikeButton, WatchlistButton } from '@/components/common/TitleActions';
+import { captureFrame } from '@/features/preview/bridge';
 import { computePreviewGeometry, type PreviewGeometry } from '@/features/preview/geometry';
 import { previewManager, type PreviewSession, type PreviewState } from '@/features/preview/PreviewPlaybackManager';
+import { useWarmPlayer } from '@/features/playback/useWarmPlayer';
 import { usePreviewSnapshot } from '@/features/preview/usePreview';
 import { useProgress, useRemoveFromHistory } from '@/features/watch-history/useHistory';
 import { focusables } from '@/hooks/useFocusTrap';
@@ -112,10 +114,13 @@ function PreviewMedia({ session: { video }, playing, blocked }: { session: Previ
     return () => previewManager.attachMedia(null);
     // Attached once: `blocked` changing later must not detach and reload the element.
   }, []);
+  const warm = useWarmPlayer(video.id);
+  // Watching a preview is a good sign that Play comes next, so have the player ready.
+  useEffect(() => { if (playing) warm(); }, [playing, warm]);
   useEffect(() => { if (ref.current) ref.current.muted = muted; }, [muted]);
   return (
-    <div className={s.media}>
-      <button type="button" className={s.mediaHit} tabIndex={-1} aria-hidden onClick={() => play(video.id)}>
+    <div className={s.media} data-preview-media>
+      <button type="button" className={s.mediaHit} tabIndex={-1} aria-hidden onClick={(e) => play(video, undefined, e.currentTarget)}>
         <ProgressiveImage src={video.thumbnailUrl} sources={video.thumbnailSources} sizes="30vw" placeholder={video.placeholder} fallbackText={video.title} eager />
         <video
           ref={ref} className={cx(s.video, playing && s.on)} muted playsInline preload="none" disableRemotePlayback
@@ -142,13 +147,13 @@ function PreviewBody({ session: { video, source }, shell }: { session: PreviewSe
   return (
     <>
       <div className={s.actions}>
-        <IconButton label={active ? `Resume ${video.title}` : `Play ${video.title}`} variant="solid" tooltip={false} data-autofocus onClick={() => play(video.id)}><Play fill="currentColor" /></IconButton>
+        <IconButton label={active ? `Resume ${video.title}` : `Play ${video.title}`} variant="solid" tooltip={false} data-autofocus onClick={() => play(video, undefined, shell.current?.querySelector('[data-preview-media]'))}><Play fill="currentColor" /></IconButton>
         <WatchlistButton video={video} />
         <LikeButton video={video} />
         {active && <IconButton label="Remove from Continue Watching" onClick={() => { remove.mutate(video.id); previewManager.close('leave'); }}><X /></IconButton>}
         <IconButton label="More details" className={s.more} onClick={() => {
-          const media = shell.current?.getBoundingClientRect();
-          openDetails(video, source, media && new DOMRect(media.left, media.top, media.width, (media.width * 9) / 16));
+          const media = shell.current?.querySelector('[data-preview-media]');
+          openDetails(video, source, media?.getBoundingClientRect(), media && captureFrame(media));
         }}><ChevronDown /></IconButton>
       </div>
       <h3 className={s.name}>{video.title}</h3>

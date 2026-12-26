@@ -26,6 +26,7 @@ export const duration = {
   heroCrossfade: 700,
   heroTitle: 600,
   modalOpen: 320,
+  playerOpen: 420,
   modalClose: 240,
   backdrop: 250,
   page: 250,

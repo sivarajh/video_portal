@@ -30,14 +30,33 @@ export function segmentOrder(entry: CatalogEntry): number[] {
   return order;
 }
 
-export function mediaPlaylist(order: number[], rep: number, base: string, token: string) {
+/** The first segment of a video playlist is the title's own footage, the same as its preview clip. */
+interface Opening { init: string; media: string; /** Reel segment whose timestamps it carries. */ slot?: number }
+export function mediaPlaylist(order: number[], rep: number, base: string, token: string, opening?: Opening) {
+  const map = `#EXT-X-MAP:URI="${base}/init-${rep}.m4s?${token}"`;
   const lines = ['#EXTM3U', '#EXT-X-VERSION:7', '#EXT-X-TARGETDURATION:7', '#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-MEDIA-SEQUENCE:0', '#EXT-X-INDEPENDENT-SEGMENTS',
-    `#EXT-X-MAP:URI="${base}/init-${rep}.m4s?${token}"`];
+    opening ? `#EXT-X-MAP:URI="${opening.init}?${token}"` : map];
   order.forEach((seg, i) => {
-    if (i && seg !== order[i - 1]! + 1) lines.push('#EXT-X-DISCONTINUITY');
-    lines.push(`#EXTINF:${SEG.toFixed(3)},`, `${base}/seg-${rep}-${String(seg + 1).padStart(3, '0')}.m4s?${token}`);
+    // Audio marks the cut after the opening too: discontinuities must line up across playlists.
+    if (i === 1 || (i && seg !== order[i - 1]! + 1)) lines.push('#EXT-X-DISCONTINUITY');
+    if (i === 1 && opening) lines.push(map);
+    lines.push(`#EXTINF:${SEG.toFixed(3)},`, i === 0 && opening ? `${opening.media}?${token}` : `${base}/seg-${rep}-${String(seg + 1).padStart(3, '0')}.m4s?${token}`);
   });
   return [...lines, '#EXT-X-ENDLIST', ''].join('\n');
+}
+
+/** The packaged reel with its first segment swapped for the title's opening, as a separate period. */
+export function dashManifest(base: string, token: string, opening: Opening) {
+  const count = reelScenes.length;
+  const video = (start: number, pto: number) => VARIANTS.map((v) => { const [w, h] = v.size.split('x'); return `<Representation id="${v.rep}" codecs="${v.codecs}" bandwidth="${v.bandwidth}" width="${w}" height="${h}">${template(v.rep, start, pto)}</Representation>`; }).join('');
+  const template = (rep: number, start: number, pto: number) => `<SegmentTemplate timescale="10" duration="64" presentationTimeOffset="${pto}" startNumber="${start}" initialization="${base}/init-${rep}.m4s?${token}" media="${base}/seg-${rep}-$Number%03d$.m4s?${token}"/>`;
+  const audio = (start: number, pto: number) => `<AdaptationSet id="1" contentType="audio" mimeType="audio/mp4" segmentAlignment="true" startWithSAP="1"><Representation id="3" codecs="mp4a.40.2" bandwidth="64000" audioSamplingRate="48000">${template(AUDIO_REP, start, pto)}</Representation></AdaptationSet>`;
+  const set = (inner: string) => `<AdaptationSet id="0" contentType="video" mimeType="video/mp4" segmentAlignment="true" startWithSAP="1">${inner}</AdaptationSet>`;
+  return `<?xml version="1.0" encoding="utf-8"?>
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" profiles="urn:mpeg:dash:profile:isoff-live:2011" type="static" mediaPresentationDuration="PT${(count * SEG).toFixed(1)}S" minBufferTime="PT6.4S">
+<Period id="opening" start="PT0S" duration="PT${SEG}S">${set(`<Representation id="opening" codecs="avc1.64001f" bandwidth="600000" width="960" height="540"><SegmentTemplate timescale="10" duration="64" presentationTimeOffset="${(opening.slot ?? 0) * 64}" startNumber="1" initialization="${opening.init}?${token}" media="${opening.media}?${token}"/></Representation>`)}${audio(1, 0)}</Period>
+<Period id="main" start="PT${SEG}S" duration="PT${((count - 1) * SEG).toFixed(1)}S">${set(video(2, 64))}${audio(2, 64)}</Period>
+</MPD>`.replaceAll('&', '&amp;');
 }
 
 const stamp = (s: number) => new Date(s * 1000).toISOString().slice(11, 23);
@@ -71,10 +90,12 @@ export function createGrant(entry: CatalogEntry, now = Date.now()): PlaybackGran
   };
   const HLS = 'application/vnd.apple.mpegurl';
   const dash = dashIds.has(entry.seed.id);
-  const manifestUrl = dash ? `${base}/manifest.mpd?${token}` : blob([
+  const openings = `${location.origin}/media/openings`;
+  const opening = { init: `${openings}/init.m4s`, media: `${openings}/${entry.seed.id}.m4s`, slot: reelScenes.findIndex(([scene]) => scene === entry.seed.scene) };
+  const manifestUrl = dash ? blob(dashManifest(base, token, opening), 'application/dash+xml') : blob([
     '#EXTM3U', '#EXT-X-VERSION:7', '#EXT-X-INDEPENDENT-SEGMENTS',
     `#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Original",DEFAULT=YES,AUTOSELECT=YES,CHANNELS="2",URI="${blob(mediaPlaylist(order, AUDIO_REP, base, token), HLS)}"`,
-    ...VARIANTS.flatMap((v) => [`#EXT-X-STREAM-INF:BANDWIDTH=${v.bandwidth},RESOLUTION=${v.size},CODECS="${v.codecs},mp4a.40.2",AUDIO="aud"`, blob(mediaPlaylist(order, v.rep, base, token), HLS)]), '',
+    ...VARIANTS.flatMap((v) => [`#EXT-X-STREAM-INF:BANDWIDTH=${v.bandwidth},RESOLUTION=${v.size},CODECS="${v.codecs},mp4a.40.2",AUDIO="aud"`, blob(mediaPlaylist(order, v.rep, base, token, opening), HLS)]), '',
   ].join('\n'), HLS);
   const captions: CaptionTrack[] = [
     { id: 'en', label: 'English', language: 'en', url: blob(captionsVtt(entry, 'en'), 'text/vtt') },

@@ -1,15 +1,16 @@
 import { ArrowLeft, Pause, Play, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Video, VideoDetails } from '@/models';
 import { config } from '@/app/config';
 import { Button } from '@/components/common/Button';
 import { IconButton } from '@/components/common/IconButton';
 import { PlayerContext, useAutoHide, useFullscreen, usePlayerState, useProgressPersistence } from '@/features/playback/hooks';
 import { PlayerController } from '@/features/playback/PlayerController';
+import { adoptFrame, dropFrame } from '@/features/preview/bridge';
 import { usePreferences, useSession, useUpdatePreferences } from '@/features/session/useSession';
 import { useServices } from '@/services';
-import { transition } from '@/styles/motion';
+import { duration, transition } from '@/styles/motion';
 import { cx } from '@/utils';
 import { CaptionLayer } from './CaptionLayer';
 import { NextVideoOverlay } from './NextVideoOverlay';
@@ -103,6 +104,7 @@ function Stage({ details, onExit, onGo, controller: c }: Props & { controller: P
       <video ref={video} className={s.video} playsInline poster={details.heroImageUrl} aria-label={details.title}>
         {grant?.captions.map((t) => <track key={t.url} kind="captions" src={t.url} srcLang={t.language} label={t.label} />)}
       </video>
+      <HandoffFrame done={(playing && !buffering) || !!error} />
       <div className={s.hit} onPointerUp={onTap} aria-hidden />
       <CaptionLayer video={video} language={prefs.captionsLanguage} ready={!!grant} raised={visible} />
       {buffering && !error && <div className={s.spinner} role="status"><span className="sr-only">Loading</span></div>}
@@ -143,4 +145,18 @@ export function PlayerErrorPanel({ title, message, retryable, onRetry, onExit }:
       <div>{retryable && <Button onClick={onRetry}>Try again</Button>}<Button variant="secondary" onClick={onExit}>Go back</Button></div>
     </div>
   );
+}
+
+/** Holds the picture carried over from a preview until the stream shows its own, so nothing flashes black. */
+function HandoffFrame({ done }: { done: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(true);
+  useLayoutEffect(() => { const el = host.current!; adoptFrame(el); return () => { setTimeout(() => { if (!el.isConnected) dropFrame(el); }); }; }, []);
+  useEffect(() => {
+    if (!done || !on) return;
+    const t = setTimeout(() => setOn(false), duration.controls + 40);
+    return () => clearTimeout(t);
+  }, [done, on]);
+  useEffect(() => { if (!on && host.current) dropFrame(host.current); }, [on]);
+  return <div ref={host} className={cx(s.handoff, (done || !on) && s.handoffDone)} aria-hidden />;
 }

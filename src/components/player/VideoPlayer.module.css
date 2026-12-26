@@ -7,7 +7,9 @@
 .bottom { bottom: 0; padding-top: 110px; background: linear-gradient(transparent, rgb(0 0 0 / 0.82)); }
 .shown { opacity: 1; }
 .shown > * { pointer-events: auto; }
-.spinner { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 4px solid rgb(255 255 255 / 0.22); border-top-color: #fff; animation: spin 0.9s linear infinite, fade-in 300ms 200ms backwards; pointer-events: none; }
+.spinner { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; border: 4px solid rgb(255 255 255 / 0.22); border-top-color: #fff; animation: spin 0.9s linear infinite, fade-in 300ms 700ms backwards; pointer-events: none; }
+.handoff { position: absolute; inset: 0; pointer-events: none; transition: opacity var(--dur-controls) var(--ease-out); }
+.handoffDone { opacity: 0; }
 .captions { position: absolute; left: 8%; right: 8%; bottom: 7%; display: grid; justify-items: center; gap: 4px; text-align: center; font-size: clamp(17px, 2vw, 34px); font-weight: 600; line-height: 1.35; pointer-events: none; transition: transform var(--dur-controls) var(--ease-out); }
 .captions span { background: rgb(0 0 0 / 0.72); padding: 2px 12px; border-radius: 3px; }
 .captionsRaised { transform: translateY(-96px); }

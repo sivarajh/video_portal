@@ -23,6 +23,24 @@ describe('PreviewPlaybackManager', () => {
   });
   afterEach(() => { vi.useRealTimers(); document.body.innerHTML = ''; });
 
+  it('remembers how far the last preview got, until another title is previewed', () => {
+    const watch = (id: string, seconds: number) => {
+      m.openNow(video(id), card(), 'pointer');
+      const el = fakeVideo();
+      m.attachMedia(el);
+      vi.advanceTimersByTime(300);
+      Object.defineProperty(el, 'currentTime', { value: seconds });
+      expect(m.positionOf(id)).toBe(seconds);
+      m.close();
+      vi.advanceTimersByTime(300);
+    };
+    watch('a', 3.2);
+    expect(m.positionOf('a')).toBe(3.2);
+    expect(m.positionOf('b')).toBe(0);
+    watch('b', 1);
+    expect(m.positionOf('a')).toBe(0);
+  });
+
   describe('hover intent', () => {
     it('opens only after the pointer rests for the full delay', () => {
       m.enterSource(video('a'), card());

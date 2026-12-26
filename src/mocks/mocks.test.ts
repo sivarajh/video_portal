@@ -31,5 +31,11 @@ describe('mock backend', () => {
     expect((text.match(/#EXTINF:6\.400/g) ?? []).length * 6.4).toBeCloseTo(e.video.durationSeconds, -1);
     expect(text).toContain('#EXT-X-ENDLIST');
   });
+  it('opens on the title’s own footage, with cuts aligned between video and audio', () => {
+    const order = [0, 1, 2, 5], cuts = (t: string) => t.split('\n').filter((l) => /DISCONTINUITY$|^#EXTINF/.test(l)).join();
+    const video = mediaPlaylist(order, 1, 'https://x/s', 'k=1', { init: 'https://x/o/init.m4s', media: 'https://x/o/a.m4s' });
+    expect(cuts(video)).toBe(cuts(mediaPlaylist(order, 3, 'https://x/s', 'k=1')));
+    expect(video.match(/https:[^"?]+/g)!.slice(0, 4)).toEqual(['https://x/o/init.m4s', 'https://x/o/a.m4s', 'https://x/s/init-1.m4s', 'https://x/s/seg-1-002.m4s']);
+  });
   it('scales to thousands of titles', () => expect(buildCatalog({ roles: [], size: 5000 }).videos).toHaveLength(5000));
 });

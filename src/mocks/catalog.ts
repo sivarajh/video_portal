@@ -24,7 +24,7 @@ function toEntry(t: TitleSeed, now: number, variant = 0): CatalogEntry {
       thumbnailSources: [320, 640, 1280].map((width) => ({ width, url: `${M}/stills/${t.id}-${width}.webp` })),
       placeholder: blur[t.id],
       heroImageUrl: heroes?.[1]?.url ?? `${M}/stills/${t.id}-1280.webp`, heroImageSources: heroes, heroFocus: '70% 50%',
-      previewUrl: `${M}/clips/${t.id}.mp4`, heroPreviewUrl: featured ? `${M}/heroes/${t.id}.mp4` : undefined,
+      previewUrl: `${M}/clips/${t.id}.mp4`, previewStartSeconds: 0, heroPreviewUrl: featured ? `${M}/heroes/${t.id}.mp4` : undefined,
       durationSeconds: Math.round(segments * REEL_SEGMENT_SECONDS), categories: t.categories, tags: t.tags,
       publishedAt: new Date(now - (t.daysAgo + variant * 3) * DAY).toISOString(),
       expiresAt: expiring[id] ? new Date(now + expiring[id] * DAY).toISOString() : undefined,

@@ -3,7 +3,7 @@
  * Renders every still, preview clip and the shared adaptive stream.
  *   npm run media:generate                 all missing assets
  *   npm run media:generate -- --force      re-render everything
- *   npm run media:generate -- --only=stills|clips|heroes|reel|package
+ *   npm run media:generate -- --only=stills|clips|openings|heroes|reel|package
  *   npm run media:generate -- --force --scenes=ridges,stage   re-render titles that use these scenes
  * Needs Node 22.18+ (type stripping), ffmpeg with libx264 + libwebp, and Playwright Chromium.
  */
@@ -29,7 +29,7 @@ const shard = process.env.MEDIA_SHARD === undefined ? null : Number(process.env.
 const need = (f) => force || !existsSync(f);
 const mine = (i) => i % SHARDS === shard;
 const seedOf = (id) => 1 + ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % 700) / 100;
-for (const d of ['stills', 'clips', 'heroes', 'stream']) mkdirSync(path.join(out, d), { recursive: true });
+for (const d of ['stills', 'clips', 'openings', 'heroes', 'stream']) mkdirSync(path.join(out, d), { recursive: true });
 mkdirSync(cache, { recursive: true });
 
 function run(cmd, a, input) {
@@ -88,7 +88,36 @@ async function worker() {
     await encodeFrames(R, look, { w: 640, h: 360, seconds: CLIP, file, extraIn: ['-i', bed(`${id}.wav`, CLIP, look.seed)],
       args: ['-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-maxrate', '600k', '-bufsize', '1200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', '-shortest'] });
   }
+  // The first segment of each title's stream: the clip's own footage, so playback can carry on from the preview.
+  // It takes the timestamps of the reel segment whose audio plays under it, because HLS aligns the two by them.
+  if (want('openings')) for (const [i, { id, look }] of looks.entries()) {
+    const file = path.join(out, 'openings', `${id}.m4s`), tmp = path.join(cache, `${id}.open.mp4`);
+    if (!mine(i) || !need(file)) continue;
+    await encodeFrames(R, look, { w: 960, h: 540, seconds: REEL_SEGMENT_SECONDS, file: tmp,
+      args: ['-c:v', 'libx264', '-preset', 'slow', '-crf', '29', '-maxrate', '900k', '-bufsize', '1800k', '-pix_fmt', 'yuv420p', '-g', '160', '-sc_threshold', '0', '-bf', '0', '-movflags', '+frag_keyframe+empty_moov+default_base_moof'] });
+    const { init, media } = splitFragment(readFileSync(tmp));
+    unlinkSync(tmp);
+    writeFileSync(path.join(out, 'openings', 'init.m4s'), init); // identical for every title: same encoder settings
+    writeFileSync(file, startAt(media, init, openingStart(look.scene)));
+  }
   await R.close();
+}
+const openingStart = (scene) => reelScenes.findIndex(([s]) => s === scene) * REEL_SEGMENT_SECONDS;
+/** Moves a one-fragment segment to `seconds` on the media timeline. */
+function startAt(media, init, seconds) {
+  const b = Buffer.from(media), mdhd = init.indexOf('mdhd') + 4, tfdt = b.indexOf('tfdt') + 4;
+  const timescale = init.readUInt32BE(mdhd + (init[mdhd] ? 20 : 12)), time = Math.round(seconds * timescale);
+  if (b[tfdt]) b.writeBigUInt64BE(BigInt(time), tfdt + 4); else b.writeUInt32BE(time, tfdt + 4);
+  return b;
+}
+/** Separates an fMP4's initialisation boxes from its fragments, dropping the trailing index. */
+function splitFragment(b) {
+  const init = [], media = [];
+  for (let o = 0; o < b.length; o += b.readUInt32BE(o)) {
+    const type = b.toString('latin1', o + 4, o + 8), box = b.subarray(o, o + b.readUInt32BE(o));
+    if (type === 'ftyp' || type === 'moov') init.push(box); else if (type === 'moof' || type === 'mdat') media.push(box);
+  }
+  return { init: Buffer.concat(init), media: Buffer.concat(media) };
 }
 
 function packageReel() {

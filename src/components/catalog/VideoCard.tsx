@@ -57,7 +57,7 @@ export const VideoCard = memo(function VideoCard({ video, variant = 'default', t
           }
           onKeyDown?.(e);
         }}
-        onClick={(e) => (isContinue ? play(video.id) : openDetails(video, e.currentTarget))}
+        onClick={(e) => (isContinue ? play(video, undefined, e.currentTarget) : openDetails(video, e.currentTarget))}
       >
         <ProgressiveImage src={video.thumbnailUrl} sources={video.thumbnailSources} sizes={cardSizes} placeholder={video.placeholder} fallbackText={video.title} eager={eager} />
         <span className={s.shade} aria-hidden />

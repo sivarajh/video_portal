@@ -39,6 +39,12 @@ The hero registers `suspend` / `resume`. Previews, and any `hold()` (the details
 The overlay is laid out once at its final size and animated with `transform` and `clip-path` only. It starts exactly over the card, and collapse starts from the current pose, so interrupting it does not jump.
 It is positioned in document coordinates, so it stays with its card during page scroll.
 
+### From preview to player
+
+Play on a tile, or in the details view, carries on from the second the preview reached. `usePlay` passes that position in navigation state, and saved progress takes priority over it.
+The frame on screen grows into the player (`features/preview/bridge.ts`) and stays until the stream shows its own picture. The player's code and title details are fetched while the preview plays; authorisation still waits for Play.
+This needs `previewStartSeconds` on the title: where the clip begins. Without it, for trailers and montages, playback starts at the beginning.
+
 ## Rails
 
 The scroll container is native, so touch momentum and trackpads behave as users expect. Arrows run one `scrollLeft` tween, because browsers do not allow a custom curve or duration for `scrollTo`.

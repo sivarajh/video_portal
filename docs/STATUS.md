@@ -16,14 +16,14 @@ These are lab results; confirm them on managed devices and the corporate network
 | Heap after 5, then 20 previews | flat | 7.1 MB, 7.4 MB |
 | DOM nodes after 5, then 20 previews | flat | 1833, 1833 |
 
-The page transfers 661 KB on that load, counting media fetched while scrolling. hls.js (180 KB gzip) and dash.js (241 KB gzip) load only when a title needs them.
+The page transfers 661 KB on that load, counting media fetched while scrolling. hls.js (180 KB gzip) and dash.js (241 KB gzip) load on demand: hls.js when a preview plays or a title needs it, dash.js only when a title needs it.
 
 **5,000 titles in Browse.** Wheel-scrolling hard for about 15 s loaded 3,066 cards. 68 of 962 frames took over 34 ms, the longest 133 ms, and the heap reached 38 MB.
 Off-screen cards skip rendering (`content-visibility`) but stay in the DOM. Virtualise the grid if people really scroll thousands of titles.
 
 ## Verified
 
-- 68 unit and component tests, and 33 Playwright tests covering all 14 requested scenarios.
+- 70 unit and component tests, and 37 Playwright tests covering all 14 requested scenarios.
 - Layout with no sideways overflow at all eight requested viewports, plus screenshots reviewed by eye.
 - No axe WCAG A/AA violations on nine pages and the open preview. No console errors in any E2E test.
 - HLS and MPEG-DASH playback, quality switching, resume, and renewal of an expiring URL mid-playback.
@@ -38,7 +38,7 @@ Off-screen cards skip rendering (`content-visibility`) but stay in the DOM. Virt
 
 ## Limitations
 
-- All titles share 16 generated scenes with ambient sound and placeholder captions, so nobody speaks.
+- Each title opens on its own footage for 6.4 s, then all titles share 16 generated scenes with ambient sound and placeholder captions, so nobody speaks.
 - Mock access checks and signed URLs show the flow. They run in the browser and protect nothing.
 - Mock data, including history, lives in this browser's `localStorage`.
 - Renewing a playback URL reloads the stream at the same position, which can cause a brief pause.
@@ -53,6 +53,6 @@ Off-screen cards skip rendering (`content-visibility`) but stay in the DOM. Virt
 3. Sign manifests and segments, with short expiry. If the CDN signs by cookie or header, adapt `services/playback`.
 4. Store progress idempotently, and confirm required-training completion on the server.
 5. Feed audit events to the existing audit store, with an agreed retention period.
-6. Supply real renditions, captions, thumbnail sprites and short muted preview clips.
+6. Supply real renditions, captions, thumbnail sprites and short preview clips. Send `previewStartSeconds` when a clip is cut from the title, so Play can continue from it.
 7. Set a content security policy. Playback needs `worker-src blob:` and `media-src blob:`, plus the CDN in `connect-src`.
 8. Clear the dependencies listed in [Architecture](ARCHITECTURE.md) with your open-source review.

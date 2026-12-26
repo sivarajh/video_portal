@@ -12,14 +12,16 @@ interface UiState {
   modalOriginRect: DOMRect | null;
   /** The already-loaded title, so the modal can paint before its details arrive. */
   modalSeed: Video | null;
+  /** The preview's picture at that moment, shown until the modal's own video takes over. */
+  modalFrame: HTMLCanvasElement | null;
   setPreviewMuted(m: boolean): void;
-  openFrom(seed: Video | null, el: HTMLElement | null, rect: DOMRect | null): void;
+  openFrom(seed: Video | null, el: HTMLElement | null, rect: DOMRect | null, frame: HTMLCanvasElement | null): void;
   dismissToast(id: number): void;
 }
 export const useUi = create<UiState>((set) => ({
-  toasts: [], previewMuted: true, modalOrigin: null, modalOriginRect: null, modalSeed: null,
+  toasts: [], previewMuted: true, modalOrigin: null, modalOriginRect: null, modalSeed: null, modalFrame: null,
   setPreviewMuted: (previewMuted) => set({ previewMuted }),
-  openFrom: (modalSeed, modalOrigin, modalOriginRect) => set({ modalSeed, modalOrigin, modalOriginRect }),
+  openFrom: (modalSeed, modalOrigin, modalOriginRect, modalFrame) => set({ modalSeed, modalOrigin, modalOriginRect, modalFrame }),
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
 let next = 1;

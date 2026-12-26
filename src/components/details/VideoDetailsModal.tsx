@@ -55,7 +55,7 @@ function Dialog({ id }: { id: string }) {
       <div ref={backdrop} className={s.backdrop} aria-hidden />
       <div ref={dialog} className={s.dialog} role="dialog" aria-modal="true" aria-label={video?.title ?? 'Title details'} tabIndex={-1} data-autofocus>
         <div className={s.closeRail}><IconButton label="Close" tooltip={false} className={s.close} onClick={close}><X /></IconButton></div>
-        <div ref={media} className={s.media}>{video ? <DetailsHero key={video.id} video={video} active={present} /> : <DetailsHeroSkeleton />}</div>
+        <div ref={media} className={s.media} data-details-media>{video ? <DetailsHero key={video.id} video={video} active={present} /> : <DetailsHeroSkeleton />}</div>
         {error
           ? <Notice title={error instanceof ServiceError && error.code !== 'unavailable' ? error.message : 'These details could not be loaded'} onRetry={error instanceof ServiceError && error.code !== 'unavailable' ? undefined : () => void refetch()} />
           : <DetailsContent key={id} video={video} details={data} />}

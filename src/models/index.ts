@@ -16,6 +16,8 @@ export interface Video {
   /** CSS object-position for cropped hero art. */
   heroFocus?: string;
   previewUrl?: string;
+  /** Where in the title the preview clip begins, so playback can carry on from it. Omit for trailers and montages. */
+  previewStartSeconds?: number;
   heroPreviewUrl?: string;
   /** Present only when the title is directly playable; otherwise ask PlaybackAuthorizationService. */
   playbackUrl?: string;

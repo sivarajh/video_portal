@@ -38,6 +38,8 @@ export class PreviewPlaybackManager {
   private heroSuspended = false;
   private holds = new Set<string>();
   private nextKey = 1;
+  /** Where the most recent preview got to. */
+  private last: { id: string; seconds: number } | null = null;
   private readonly o: Required<Options>;
   /** Expansion is allowed at all (feature flag, hover-capable device). */
   enabled = true;
@@ -137,6 +139,14 @@ export class PreviewPlaybackManager {
     this.updateHero();
   }
 
+  // --- Carrying on from a preview --------------------------------------------
+  /** Seconds into the clip that `id` was last previewed to, including one running now. */
+  positionOf(id: string): number {
+    if (this.media && this.snapshot.session?.video.id === id && this.media.currentTime > 0) return this.media.currentTime;
+    return this.last?.id === id ? this.last.seconds : 0;
+  }
+  remember(id: string, seconds: number) { if (seconds > 0) this.last = { id, seconds }; }
+
   // --- Hero arbitration ----------------------------------------------------
   registerHero(hero: HeroPlayback) {
     this.hero = hero;
@@ -184,6 +194,8 @@ export class PreviewPlaybackManager {
     const el = this.media;
     this.media = null;
     if (!el) return;
+    const id = this.snapshot.session?.video.id;
+    if (id) this.remember(id, el.currentTime);
     el.pause();
     // Dropping src and calling load() frees the decoder and aborts the download.
     el.removeAttribute('src');
