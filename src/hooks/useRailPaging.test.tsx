@@ -43,6 +43,19 @@ describe('useRailPaging', () => {
     run(700);
     expect(el.scrollLeft).toBeCloseTo(18 * 208 - 8 - 1040); expect(result.current.canNext).toBe(false);
   });
+  it('keeps its speed when pressed again mid-flight', () => {
+    const { result } = setup();
+    act(() => result.current.goNext());
+    const steps: number[] = [];
+    const step = () => { const x = el.scrollLeft; act(() => { vi.advanceTimersByTime(16); }); steps.push(el.scrollLeft - x); };
+    for (let i = 0; i < 14; i++) step();
+    act(() => result.current.goNext());
+    step(); step();
+    const [before, , after] = steps.slice(-3);
+    expect(after! / before!).toBeGreaterThan(0.8);
+    run(700);
+    expect(el.scrollLeft).toBeCloseTo(2080);
+  });
   it('gives way to touch at once', () => {
     const { result } = setup();
     act(() => result.current.goNext());

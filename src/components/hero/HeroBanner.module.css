@@ -1,5 +1,8 @@
 .hero { position: relative; height: clamp(480px, 82vh, 1240px); isolation: isolate; }
 .media, .skeletonMedia { position: absolute; inset: 0; z-index: -2; overflow: hidden; border-radius: 0; }
+.poster { position: absolute; inset: 0; }
+.arriving { animation: fade-in var(--dur-hero-crossfade) var(--ease-in-out); }
+.skeletonLine { height: 15px; }
 .video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-hero-crossfade) var(--ease-in-out); }
 .showing { opacity: 1; }
 /* Side gradient for legibility; bottom gradient lands exactly on the page colour. */
@@ -16,6 +19,9 @@
 .meta { margin-top: clamp(12px, 1.2vw, 20px); font-size: clamp(14px, 1.05vw, 17px); color: #e5e5e5; text-shadow: 0 1px 6px rgb(0 0 0 / 0.6); }
 .description { margin-top: clamp(10px, 1vw, 18px); font-size: var(--fs-hero-body); line-height: 1.4; color: #f0f0f0; text-shadow: 0 1px 8px rgb(0 0 0 / 0.55); transition: opacity var(--dur-hero-title) var(--ease-in-out); text-wrap: pretty; }
 .immersed .lead { transform: translateY(var(--drop, 0)) scale(0.74); }
+.meta { transform-origin: 0 0; transition: transform var(--dur-hero-title) var(--ease-in-out); }
+/* Only the title gets smaller. This undoes the parent's scale, so the details stay readable. */
+.immersed .meta { transform: scale(calc(1 / 0.74)); }
 .immersed .description { opacity: 0; transition-duration: 300ms; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(16px, 1.6vw, 28px); }
 .side { position: absolute; right: var(--gutter); bottom: 21%; z-index: var(--z-hero-content); display: flex; align-items: center; gap: 12px; }

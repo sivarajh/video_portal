@@ -183,7 +183,9 @@ float hgt(vec2 p){float w=p.x*.42+.7*vn(p*.28+uSeed)*2.+p.y*.12;float s=abs(frac
  return s*.62+.55*vn(p*.21+4.)+.05*fbm3(p*1.7);}
 vec3 scene(vec2 p,float t){vec3 ro=vec3(t*.10+uSeed*5.,1.62,uSeed*3.+t*.12);vec3 rd=normalize(vec3(p.x,p.y-.13,.95));
  vec3 L=normalize(vec3(.75,.24,.55));float d=.3;bool hit=false;
- for(int i=0;i<90;i++){vec3 q=ro+rd*d;float h=q.y-hgt(q.xz);if(h<.0025*d){hit=true;break;}d+=h*.45;if(d>32.)break;}
+ for(int i=0;i<200;i++){vec3 q=ro+rd*d;float h=q.y-hgt(q.xz);if(h<.0025*d){hit=true;break;}d+=h*.45;if(d>32.)break;}
+ // Rays that skim a crest run out of steps right next to it: that is sand, not sky.
+ if(d<32.)hit=true;
  float sd=max(dot(rd,L),0.);vec3 sky=mix(uC*.95,uB*.62,smoothstep(-.02,.42,p.y));
  sky=mix(sky,uC*1.2,.35*smoothstep(.45,.75,fbm(vec2(p.x*1.5+uSeed,p.y*9.)))*smoothstep(.5,.1,p.y));
  sky+=uC*(.65*pow(sd,10.)+2.4*smoothstep(.9988,.9992,sd));vec3 c=sky;

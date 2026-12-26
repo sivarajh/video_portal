@@ -36,7 +36,8 @@ export function HeroBanner({ videos }: { videos: Video[] }) {
     const ro = new ResizeObserver(measure);
     ro.observe(p);
     return () => ro.disconnect();
-  }, []);
+    // Each title brings its own elements.
+  }, [video.id]);
 
   return (
     <section ref={root} className={s.hero} aria-label="Featured" data-phase={preview.phase}>
@@ -65,9 +66,11 @@ export function HeroSkeleton() {
     <div className={s.hero} aria-hidden>
       <Skeleton className={s.skeletonMedia} /><div className={s.scrim} />
       <div className={s.content}>
-        <Skeleton style={{ width: '70%', height: 'calc(var(--fs-hero) * 1.6)' }} />
-        <Skeleton style={{ width: '92%', height: 68, marginTop: 22 }} />
-        <Skeleton style={{ width: 300, height: 50, marginTop: 24 }} />
+        <Skeleton style={{ width: '62%', height: 'var(--fs-hero)' }} />
+        <Skeleton className={s.skeletonLine} style={{ width: '28%', marginTop: 20 }} />
+        <Skeleton className={s.skeletonLine} style={{ width: '88%', marginTop: 24 }} />
+        <Skeleton className={s.skeletonLine} style={{ width: '71%', marginTop: 10 }} />
+        <div className={s.actions}><Skeleton style={{ width: 122, height: 46 }} /><Skeleton style={{ width: 166, height: 46 }} /></div>
       </div>
     </div>
   );

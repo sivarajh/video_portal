@@ -14,15 +14,15 @@
 	</ServiceDescription>
 	<Period id="0" start="PT0.0S">
 		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="25/1" maxWidth="1280" maxHeight="720" par="16:9">
-			<Representation id="0" mimeType="video/mp4" codecs="avc1.64001e" bandwidth="237652" width="640" height="360" sar="1:1">
+			<Representation id="0" mimeType="video/mp4" codecs="avc1.64001e" bandwidth="235280" width="640" height="360" sar="1:1">
 				<SegmentTemplate timescale="1000000" duration="6400000" initialization="init-$RepresentationID$.m4s" media="seg-$RepresentationID$-$Number%03d$.m4s" startNumber="1">
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="1" mimeType="video/mp4" codecs="avc1.64001f" bandwidth="490387" width="960" height="540" sar="1:1">
+			<Representation id="1" mimeType="video/mp4" codecs="avc1.64001f" bandwidth="484585" width="960" height="540" sar="1:1">
 				<SegmentTemplate timescale="1000000" duration="6400000" initialization="init-$RepresentationID$.m4s" media="seg-$RepresentationID$-$Number%03d$.m4s" startNumber="1">
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="2" mimeType="video/mp4" codecs="avc1.64001f" bandwidth="862347" width="1280" height="720" sar="1:1">
+			<Representation id="2" mimeType="video/mp4" codecs="avc1.64001f" bandwidth="852993" width="1280" height="720" sar="1:1">
 				<SegmentTemplate timescale="1000000" duration="6400000" initialization="init-$RepresentationID$.m4s" media="seg-$RepresentationID$-$Number%03d$.m4s" startNumber="1">
 				</SegmentTemplate>
 			</Representation>

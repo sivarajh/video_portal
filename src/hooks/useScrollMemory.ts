@@ -7,17 +7,17 @@ const positions = new Map<string, number>();
  * (the details modal, filters) leave scroll alone.
  */
 export function useScrollMemory() {
-  const { pathname, key } = useLocation();
+  const { pathname } = useLocation();
   const type = useNavigationType();
   const last = useRef<string | null>(null);
   useEffect(() => { history.scrollRestoration = 'manual'; }, []);
-  useEffect(() => {
+  // Recorded as it happens. Reading it on the way out is too late: a shorter next page has already clamped it.
+  // A layout effect, so the listener is gone before that clamp reports itself as a scroll.
+  useLayoutEffect(() => {
     const save = () => positions.set(pathname, scrollY);
-    addEventListener('scrollend', save);
-    return () => { removeEventListener('scrollend', save); };
-  }, [pathname, key]);
-  // Layout cleanup runs before the next page replaces this one, so the position is still real.
-  useLayoutEffect(() => () => { positions.set(pathname, scrollY); }, [pathname]);
+    addEventListener('scroll', save, { passive: true });
+    return () => { removeEventListener('scroll', save); };
+  }, [pathname]);
   useLayoutEffect(() => {
     if (last.current === pathname) return;
     last.current = pathname;

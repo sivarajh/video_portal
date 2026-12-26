@@ -37,7 +37,7 @@ function Preview({ session, state, blocked }: { session: PreviewSession; state: 
   const surface = useRef<HTMLDivElement>(null);
   const shadow = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const [width] = useState(() => Math.min(source.getBoundingClientRect().width * config.preview.scale, innerWidth - 16));
+  const [width] = useState(() => Math.min(Math.max(source.getBoundingClientRect().width * config.preview.scale, config.preview.minWidth), innerWidth - 16));
 
   // Expand: measure once at the final size, then animate transform and clip only.
   useLayoutEffect(() => {
@@ -45,7 +45,7 @@ function Preview({ session, state, blocked }: { session: PreviewSession; state: 
     const card = source.getBoundingClientRect();
     const gutter = parseFloat(getComputedStyle(source.closest('ul') ?? source).paddingLeft) || 16;
     const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
-    const g = computePreviewGeometry({ card, viewport: { width: document.documentElement.clientWidth, height: innerHeight }, previewHeight: el.offsetHeight, scale: config.preview.scale, gutter, safeTop: header });
+    const g = computePreviewGeometry({ card, viewport: { width: document.documentElement.clientWidth, height: innerHeight }, previewHeight: el.offsetHeight, scale: el.offsetWidth / card.width, gutter, safeTop: header });
     // Document coordinates: the preview stays with its card while the page scrolls.
     el.style.left = `${g.left + scrollX}px`;
     el.style.top = `${g.top + scrollY}px`;

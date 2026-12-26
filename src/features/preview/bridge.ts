@@ -63,7 +63,8 @@ export function startBridge(root: Element): number {
   bridge = { layer, frame, grown, expiry: setTimeout(clear, 3000) };
   return still ? 0 : PAGE_CHANGE;
 }
-const PAGE_CHANGE = duration.playerOpen * 0.6;
+/** The page changes under the backdrop as soon as that is opaque; the picture is still growing. */
+const PAGE_CHANGE = duration.playerOpen * 0.4;
 
 /** The player takes the frame once it has finished growing, so controls and messages can sit above it. */
 export function adoptFrame(host: HTMLElement): boolean {

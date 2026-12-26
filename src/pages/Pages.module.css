@@ -34,4 +34,5 @@
 .stale { opacity: 0.45; }
 .results { transition: opacity var(--dur-page) var(--ease-out); }
 .link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 20px; border-radius: 4px; background: #fff; color: #111; font-weight: 600; }
+@media (min-width: 1200px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tile { aspect-ratio: 16 / 9; } }
 @media (max-width: 991.98px) { .path { grid-template-columns: 1fr; } .pathIntro { position: static; } }

@@ -9,6 +9,8 @@ export const config = {
     openDelayMs: 400,
     closeDelayMs: 200,
     scale: 1.45,
+    /** Narrow windows have small cards; below this the preview's controls no longer fit. */
+    minWidth: 300,
   },
   search: { debounceMs: 300, minLength: 2, maxRecent: 6, maxResults: 48 },
   progress: {

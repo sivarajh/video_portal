@@ -17,7 +17,9 @@
 .scroller::-webkit-scrollbar { display: none; }
 .item, .cardSkeleton { flex: 0 0 calc((100% - (var(--cards) - 1) * var(--card-gap)) / var(--cards)); min-width: 0; }
 .cardSkeleton { aspect-ratio: 16 / 9; }
-.titleSkeleton { width: 220px; height: calc(var(--fs-section) * 0.9); }
+/* Real cards settle over their placeholders instead of popping in. */
+.arrive { animation: fade-in var(--dur-page) var(--ease-out); }
+.titleSkeleton { width: 180px; height: calc(var(--fs-section) * 0.7); margin-bottom: 5px; }
 .rowSpace { height: 38px; }
 .arrow {
   position: absolute; top: 8px; bottom: 8px; z-index: var(--z-rail-nav); width: calc(var(--gutter) - 4px); display: grid; place-items: center; color: #fff; background: var(--overlay-soft);

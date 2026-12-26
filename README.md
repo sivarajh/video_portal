@@ -42,6 +42,7 @@ To see failure states, set `localStorage['kinora.mock.settings']`, for example `
 - [Architecture](docs/ARCHITECTURE.md): layers, state, preview and player design, dependencies
 - [API contracts](docs/API.md): endpoints and rules the server must keep
 - [Status](docs/STATUS.md): measurements, what was and was not verified, limitations, backend work left
+- [Audit](docs/AUDIT.md): visual and interaction review, with before and after results
 - Design tokens: `src/styles/tokens.css`. Animation timings: `src/styles/motion.ts`. Product settings: `src/app/config.ts`
 - Mock data and services: `src/mocks`
 

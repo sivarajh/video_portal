@@ -7,23 +7,23 @@ These are lab results; confirm them on managed devices and the corporate network
 
 | Measure | Target | Result |
 | --- | --- | --- |
-| LCP, 10 Mbps and 4x slower CPU (median of 3) | ≤ 2.5 s | 1.59 s |
-| LCP, unthrottled (1 run) | ≤ 2.5 s | 0.39 s |
-| CLS, load and scroll | ≤ 0.1 | 0.0014 |
-| Slowest interaction in a scripted session, unthrottled | INP ≤ 200 ms | 96 ms |
-| Frames over 34 ms while paging a rail | none | 0 of 84 |
-| Frames over 34 ms across 5 preview open/close cycles | none | 0 of 348 |
-| Heap after 5, then 20 previews | flat | 7.1 MB, 7.4 MB |
-| DOM nodes after 5, then 20 previews | flat | 1833, 1833 |
+| LCP, 10 Mbps and 4x slower CPU (4 runs of the script, each a median of 3) | ≤ 2.5 s | 1.60 to 1.84 s |
+| LCP, unthrottled (4 single runs) | ≤ 2.5 s | 0.29 to 0.76 s |
+| CLS, load and scroll | ≤ 0.1 | 0.0003 |
+| Slowest interaction in a scripted session, unthrottled | INP ≤ 200 ms | 120 to 144 ms |
+| Frames over 34 ms while paging a rail | none | 0 of 83 |
+| Frames over 34 ms across 5 preview open/close cycles | none | 0 of 350 |
+| Heap after 5, then 20 previews | flat | 7.8 MB, 8.2 MB |
+| DOM nodes after 5, then 20 previews | flat | 1858, 1858 |
 
-The page transfers 661 KB on that load, counting media fetched while scrolling. hls.js (180 KB gzip) and dash.js (241 KB gzip) load on demand: hls.js when a preview plays or a title needs it, dash.js only when a title needs it.
+The page transfers 676 KB on that load, counting media fetched while scrolling. hls.js (180 KB gzip) and dash.js (241 KB gzip) load on demand: hls.js when a preview plays or a title needs it, dash.js only when a title needs it.
 
 **5,000 titles in Browse.** Wheel-scrolling hard for about 15 s loaded 3,066 cards. 68 of 962 frames took over 34 ms, the longest 133 ms, and the heap reached 38 MB.
 Off-screen cards skip rendering (`content-visibility`) but stay in the DOM. Virtualise the grid if people really scroll thousands of titles.
 
 ## Verified
 
-- 70 unit and component tests, and 37 Playwright tests covering all 14 requested scenarios.
+- 72 unit and component tests, and 42 Playwright tests covering all 14 requested scenarios.
 - Layout with no sideways overflow at all eight requested viewports, plus screenshots reviewed by eye.
 - No axe WCAG A/AA violations on nine pages and the open preview. No console errors in any E2E test.
 - HLS and MPEG-DASH playback, quality switching, resume, and renewal of an expiring URL mid-playback.

@@ -57,10 +57,18 @@ export class PreviewPlaybackManager {
   connect(doc: Document = document) {
     const onVisibility = () => { if (doc.hidden) this.closeNow('hidden'); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && this.isOpen) { e.stopPropagation(); this.close('escape'); } };
+    // Cards sliding under a resting pointer are not a request. The wait starts once the page is still.
+    const onScroll = () => {
+      if (!this.pending || this.pending.trigger !== 'pointer') return;
+      clearTimeout(this.openTimer);
+      this.openTimer = setTimeout(() => this.commitPending(), this.o.openDelayMs);
+    };
     doc.addEventListener('visibilitychange', onVisibility);
+    doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
     doc.addEventListener('keydown', onKey, true);
     return () => {
       doc.removeEventListener('visibilitychange', onVisibility);
+      doc.removeEventListener('scroll', onScroll, true);
       doc.removeEventListener('keydown', onKey, true);
       this.closeNow('navigate');
     };
@@ -109,7 +117,9 @@ export class PreviewPlaybackManager {
   attachMedia(el: HTMLVideoElement | null) {
     if (this.media && this.media !== el) this.releaseMedia();
     this.media = el;
-    if (el && this.snapshot.state === 'PREVIEW_READY') this.startMedia();
+    if (!el) return;
+    if (this.snapshot.state === 'EXPANDING') this.bufferMedia();
+    else if (this.snapshot.state === 'PREVIEW_READY') this.startMedia();
   }
   mediaEnded() { if (this.snapshot.state === 'PLAYING') this.set({ state: 'PREVIEW_READY', playbackBlocked: true }); }
   mediaFailed() {
@@ -178,12 +188,18 @@ export class PreviewPlaybackManager {
       this.startMedia();
     }, this.o.expandMs);
   }
+  /** Intent is confirmed once expansion begins, so the download can use that time. Playback still waits for the end. */
+  private bufferMedia() {
+    const el = this.media, src = this.snapshot.session?.video.previewUrl;
+    if (!el || !src || this.snapshot.playbackBlocked || el.getAttribute('src')) return;
+    el.preload = 'auto';
+    el.src = src;
+  }
   private startMedia() {
     const el = this.media, key = this.snapshot.session?.key;
     const src = this.snapshot.session?.video.previewUrl;
     if (!el || !src || this.snapshot.playbackBlocked) return;
-    // The source is set only now, so hovering past a card never costs a request.
-    if (!el.getAttribute('src')) el.src = src;
+    this.bufferMedia();
     const current = () => this.media === el && this.snapshot.session?.key === key;
     Promise.resolve(el.play()).then(
       () => { if (current() && this.snapshot.state === 'PREVIEW_READY') this.set({ state: 'PLAYING' }); },

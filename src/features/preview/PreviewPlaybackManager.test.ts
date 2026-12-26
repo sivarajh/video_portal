@@ -49,6 +49,15 @@ describe('PreviewPlaybackManager', () => {
       vi.advanceTimersByTime(1);
       expect(state()).toBe('EXPANDING');
     });
+    it('waits for the page to stop scrolling under the pointer', () => {
+      const off = m.connect();
+      m.enterSource(video('a'), card());
+      for (let i = 0; i < 8; i++) { vi.advanceTimersByTime(150); document.dispatchEvent(new Event('scroll')); }
+      expect(state()).toBe('HOVER_PENDING');
+      vi.advanceTimersByTime(400);
+      expect(state()).toBe('EXPANDING');
+      off();
+    });
     it('ignores a pointer passing through', () => {
       const a = card();
       m.enterSource(video('a'), a);
@@ -86,7 +95,9 @@ describe('PreviewPlaybackManager', () => {
       m.enterSource(video('a'), a);
       vi.advanceTimersByTime(400);
       m.attachMedia(el);
-      expect(el.getAttribute('src')).toBeNull();
+      // Buffers while it expands; plays only once it has.
+      expect(el.getAttribute('src')).not.toBeNull();
+      expect(el.play).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(300);
       expect(el.play).toHaveBeenCalledOnce();
       m.leavePreview();

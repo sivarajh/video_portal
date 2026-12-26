@@ -9,14 +9,24 @@ export function pageTarget(index: number, perPage: number, count: number, direct
   return clamp(index + direction * perPage, 0, Math.max(0, count - perPage));
 }
 
+/** Eases from `from` to `to` over t in 0..1, entering at `v` (distance per whole duration) and stopping at rest. */
+export function glide(from: number, to: number, v: number, t: number) {
+  const d = to - from;
+  // Beyond three times the distance a cubic overshoots its target.
+  const speed = Math.sign(v) === Math.sign(d) && Math.abs(v) > 3 * Math.abs(d) ? 3 * d : v;
+  return from + speed * t * (1 - t) ** 2 + d * t * t * (3 - 2 * t);
+}
+
 /**
  * Paging over a native scroll container. Touch and trackpad use the browser's own momentum; arrows run one
- * eased tween. Pressing again mid-flight retargets that tween from where it is, so animations never stack.
+ * eased tween. Pressing again mid-flight retargets that tween, keeping its speed, so animations never stack or stall.
  */
 export function useRailPaging(ref: RefObject<HTMLElement | null>, count: number, onScroll?: () => void) {
   const [view, setView] = useState({ index: 0, perPage: 1, page: 0, pages: 1, canPrev: false, canNext: false });
   const frame = useRef(0);
   const target = useRef<number | null>(null);
+  /** Pixels per millisecond while a tween runs. */
+  const speed = useRef(0);
   const scrollCb = useRef(onScroll);
   scrollCb.current = onScroll;
 
@@ -45,7 +55,7 @@ export function useRailPaging(ref: RefObject<HTMLElement | null>, count: number,
     let queued = 0;
     const scroll = () => { scrollCb.current?.(); queued ||= requestAnimationFrame(() => { queued = 0; measure(); }); };
     // A finger, wheel or trackpad takes over from a running tween immediately.
-    const interrupt = () => { cancelAnimationFrame(frame.current); target.current = null; };
+    const interrupt = () => { cancelAnimationFrame(frame.current); target.current = null; speed.current = 0; };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     el.addEventListener('scroll', scroll, { passive: true });
@@ -63,13 +73,17 @@ export function useRailPaging(ref: RefObject<HTMLElement | null>, count: number,
     cancelAnimationFrame(frame.current);
     target.current = index;
     const from = m.el.scrollLeft, to = clamp(index * m.step, 0, m.max);
-    if (Math.abs(to - from) < 1 || prefersReducedMotion()) { m.el.scrollLeft = to; target.current = null; return; }
-    let start: number | undefined;
+    if (Math.abs(to - from) < 1 || prefersReducedMotion()) { m.el.scrollLeft = to; target.current = null; speed.current = 0; return; }
+    const entry = speed.current * duration.carousel;
+    let start: number | undefined, x = from, last = 0;
     const tick = (now: number) => {
       start ??= now;
       const t = Math.min(1, (now - start) / duration.carousel);
-      m.el.scrollLeft = from + (to - from) * curve(t);
-      if (t < 1) frame.current = requestAnimationFrame(tick); else target.current = null;
+      const next = entry ? clamp(glide(from, to, entry, t), 0, m.max) : from + (to - from) * curve(t);
+      if (now > last && last) speed.current = (next - x) / (now - last);
+      x = next; last = now;
+      m.el.scrollLeft = next;
+      if (t < 1) frame.current = requestAnimationFrame(tick); else { target.current = null; speed.current = 0; }
     };
     frame.current = requestAnimationFrame(tick);
   }, [metrics]);

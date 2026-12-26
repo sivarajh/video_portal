@@ -7,6 +7,7 @@ import { previewManager } from '@/features/preview/PreviewPlaybackManager';
 import { useRail } from '@/features/recommendations/useCatalog';
 import { useInView } from '@/hooks/useInView';
 import { useRailPaging } from '@/hooks/useRailPaging';
+import { cx } from '@/utils';
 import { RailSkeleton } from './CardSkeleton';
 import { RailNavigation } from './RailNavigation';
 import { VideoCard } from './VideoCard';
@@ -50,11 +51,11 @@ export function ContentRail({ title, videos, exploreHref, variant, eager, headin
   return (
     <section className={s.rail} aria-labelledby={id}>
       <div className={s.head}>
-        <H id={id} className={s.title}>{exploreHref ? <Link to={exploreHref}>{title}<span className={s.explore}>Explore all<ChevronRight aria-hidden /></span></Link> : title}</H>
+        <H id={id} className={s.title}>{exploreHref ? <Link to={exploreHref}>{title}{' '}<span className={s.explore}>Explore all<ChevronRight aria-hidden /></span></Link> : title}</H>
         {nav.pages > 1 && <div className={s.pages} aria-hidden>{Array.from({ length: nav.pages }, (_, i) => <span key={i} data-on={i === nav.page} />)}</div>}
       </div>
       <div className={s.viewport}>
-        <ul ref={list} className={s.scroller}>
+        <ul ref={list} className={cx(s.scroller, s.arrive)}>
           {videos.map((v, i) => (
             <li key={v.id} className={s.item}><VideoCard video={v} variant={variant} tabIndex={i === current ? 0 : -1} onKeyDown={onKeyDown} onFocus={focusHandlers[i]} eager={eager && i < 6} /></li>
           ))}
